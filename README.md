@@ -21,6 +21,10 @@ them through the camera view, and count each tracked vehicle once when it crosse
 a configured line. Results will be saved in PostgreSQL and shown in a React
 dashboard that updates during processing.
 
+That recorded-footage workflow is the first milestone. The winter-break goal
+then adds real-time statistics from one fixed CCTV camera using the same
+detector and counting line logic.
+
 The four target vehicle types are:
 
 - Car
@@ -149,18 +153,18 @@ No accuracy or processing-speed claim has been established yet. Dataset, model,
 tracker, and training settings remain to be selected. The four-second dashboard
 refresh target is separate from the model's video-processing throughput.
 
-## Scope and future direction
+## Winter-break milestones
 
-| Phase-one target | Future direction |
-| --- | --- |
-| Preselected recorded footage | Live CCTV streams and reconnection handling |
-| Car, truck, motorcycle, and pickup classification | Experimental fuel-type classification with an explicit uncertain/unknown outcome |
-| Local dashboard and services | Broader deployment if the project later needs it |
-| Statistics during processing; annotated output afterward | Additional video delivery capabilities if needed |
+1. **Recorded footage.** Process a selected recording locally, validate the
+   counts, and download the completed annotated video.
+2. **Playback-speed benchmark.** Replay a manually counted clip at its original
+   speed and measure processing lag, dashboard delay, and count accuracy.
+3. **One live CCTV camera.** Display counts and volume as traffic passes. Show
+   connection status and any gaps when the camera disconnects and reconnects.
 
-Fuel-type classification and live CCTV input are future goals. Browser uploads,
-public hosting, speed estimation, and congestion scoring are outside the current
-phase-one scope.
+The [team roadmap](docs/superpowers/plans/2026-10-28-traffic-analysis.md#winter-break-roadmap)
+tracks delivery and acceptance. Fuel-type classification and multiple cameras
+are future work.
 
 ## Team and development plans
 

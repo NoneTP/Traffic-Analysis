@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement the selected workstream task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. Updating this plan does not start implementation or authorize messaging either developer.
 
-**Goal:** NoneTP and Puntawit jointly deliver a local vehicle-type detection, counting, storage, and visualization system, with a fine-tuned model and clear portfolio evidence for both roles.
+**Goal:** Deliver a local traffic analysis system with a fine-tuned vehicle model. Start with recorded footage, then demonstrate real-time statistics from one fixed CCTV camera by the end of winter break.
 
-**Architecture:** A Python processor runs Puntawit's detector/tracker and writes vehicle crossing events to PostgreSQL. FastAPI serves run-scoped statistics to a React dashboard that refreshes every four seconds. The developers work against a shared adapter contract and integrate an initial model early, before final training and UI polish.
+**Architecture:** A Python worker runs Puntawit's detector and tracker and writes vehicle crossing events to PostgreSQL. FastAPI and React show statistics for the selected recording or camera session with a four-second refresh. The recorded and live inputs share the model adapter and counting logic.
 
 **Tech Stack:** Python, OpenCV, Pydantic, PostgreSQL, Psycopg, FastAPI, React, TypeScript, Vite, Docker Compose. Puntawit selects the detector, tracker, and training framework in M2.
 
@@ -18,11 +18,11 @@ This document is the shared roadmap and task-status source for both developers. 
 
 | Developer | Target role | Detailed plan |
 | --- | --- | --- |
-| **NoneTP** (Taranon) | Pipeline engineering | [Pipeline tasks N1-N8](2026-10-28-pipeline-workstream.md) |
+| **NoneTP** (Taranon) | Pipeline engineering | [Pipeline tasks N1-N10](2026-10-28-pipeline-workstream.md) |
 | **Puntawit** | Machine learning | [ML tasks M1-M5](2026-10-28-ml-workstream.md) |
-| **Both** | One working product | Joint checkpoints J1-J3 below |
+| **Both** | One working product | Joint checkpoints J1-J4 below |
 
-Start with J1. Each developer can then progress in their own workstream. Use N8/J3 as the final joint acceptance exercise; the separate workstreams are not separate finished products.
+Start with J1. J3 is the recorded-footage milestone. N9 measures performance at playback speed, N10 adds the camera input, and J4 is final winter-break acceptance on one real camera.
 
 ## Global Constraints
 
@@ -30,13 +30,14 @@ Start with J1. Each developer can then progress in their own workstream. Use N8/
 - Detect and classify car, truck, motorcycle, and pickup truck as distinct classes.
 - Count each tracked vehicle once when it crosses a configured line.
 - Refresh statistics and processing progress approximately every 3-5 seconds.
-- Make an annotated video available after processing completes.
+- Make an annotated video available after a recorded-video run completes.
+- Analyze one fixed CCTV camera locally after the recorded-footage milestone. Show live counts, volume, connection status, and coverage gaps.
 - Fine-tune a pretrained vehicle model; Puntawit owns the model and training choices.
 - Do not report sample or fixture results as model performance.
 - Keep video assets and credentials out of Git; document data provenance and reuse conditions once footage is selected.
 - The chosen run determines all dashboard totals. Counts from other runs are never implicitly added to it.
 - GPU processing is launched separately from Compose initially.
-- Public deployment, browser uploads, live CCTV input, and fuel-type classification remain outside this phase.
+- Public deployment, browser uploads, multiple cameras, live video playback in the browser, and fuel-type classification remain outside the winter-break scope.
 
 ## Review Focus
 
@@ -44,7 +45,7 @@ Start with J1. Each developer can then progress in their own workstream. Use N8/
 2. Adjacent frames, duplicate source files, or shared sequences cross train/test boundaries: M1/M4 checks and preserves grouped splits before evaluation.
 3. The detector produces boxes but integration needs stable tracks and agreed coordinates/time: M2/M5 and N1/N3 test the exact shared contract before J2.
 4. Statistics disagree during processing or a rerun: N2/N5 test transaction consistency and run isolation; J2/J3 check actual model-driven results.
-5. One workstream is labeled complete without the other: J3 requires measured ML results and an integrated system; fixtures, training loss, and screenshots alone do not satisfy the shared finish line.
+5. A live feed slows or drops out. N9 measures latency and count accuracy under load. N10/J4 verify that reconnects reset tracking, gaps remain visible, and the dashboard keeps prior valid counts.
 
 ## Ownership and review boundaries
 
@@ -56,6 +57,7 @@ Start with J1. Each developer can then progress in their own workstream. Use N8/
 | Video reader, timestamps, crossing counter | NoneTP | Puntawit checks geometry, tracker behavior, and counting line |
 | Database, API, incremental writes | NoneTP | Puntawit checks that outputs preserve ML meaning |
 | React dashboard, local services, CI | NoneTP | Puntawit tests real-model results and presentation |
+| Camera access, live worker, and disconnect recovery | NoneTP | Puntawit validates live count accuracy and tracking after reconnect |
 | ML metrics and error analysis | Puntawit | NoneTP reviews provenance and pipeline-related errors |
 | Per-minute count comparison and final demo | Both | NoneTP owns the SQL/count report tool; Puntawit owns annotations and model analysis |
 | Documentation and portfolio evidence | Both | Each explains their own decisions and links their contributions |
@@ -85,7 +87,10 @@ All tasks start unchecked. Check a task only when its evidence exists; record th
 | [ ] | N7 | Reproducible local stack and pipeline CI | NoneTP | N4, N5, N6 | Clean local setup, backend/frontend checks, durable database |
 | [ ] | M5 | Versioned tuned adapter and model handoff | Puntawit | M4; J2 feedback | Exact artifact retrieval, model hash, class map, adapter tests |
 | [ ] | N8 | Tuned-model system run and count report | Both; NoneTP leads integration | N7, M5 | Real footage reaches UI; manual vs predicted counts by class |
-| [ ] | J3 | Shared acceptance and portfolio package | Both | N8, M4 | Reproducible demo, quality criteria, separate individual contributions |
+| [ ] | J3 | Recorded-footage demo and evaluation | Both | N8, M4 | Reproducible recorded run, quality criteria, individual contributions |
+| [ ] | N9 | Native-speed replay benchmark | NoneTP leads. Puntawit validates counts. | J3 | Laptop report with latency, input and processed FPS, dropped frames, and count error by class |
+| [ ] | N10 | Live input and session dashboard | NoneTP leads. Puntawit verifies tracking. | N9, access to one continuous camera feed | Live events, connection and coverage states, tested recovery, and recorded-mode regression checks |
+| [ ] | J4 | Single-camera live demo and acceptance | Both | N10 | 15-minute camera run, count comparison, latency and disconnect evidence in the demo report |
 
 M3 can continue while NoneTP builds N5-N7. J2 uses the initial baseline/provisional adapter and does not wait for the selected tuned model. If the baseline lacks the pickup label, J2 explicitly records that limitation; J3 still requires the accepted four-class model.
 
@@ -98,7 +103,8 @@ M3 can continue while NoneTP builds N5-N7. J2 uses the initial baseline/provisio
 - [ ] Agree the four label IDs/names and treatment of SUVs, vans, buses, unknowns, and ambiguous pickups. Document unsupported labels as unsupported; do not silently map them into a supported type.
 - [ ] Agree `TrackerAdapter` consumes video frames and emits normalized boxes, classes, confidence, and stable run-local IDs, using the exact contracts in the pipeline plan. Puntawit owns tracker state; NoneTP owns video time and crossing state.
 - [ ] Agree how selected datasets and checkpoints are shared through reproducible references without committing large files; confirm license/provenance and source hashes.
-- [ ] Confirm Puntawit's weekly availability, hardware access, and whether NoneTP's GPU is shared. Keep time budgets distinct; neither developer's available time is assumed for the other.
+- [ ] Agree on the winter-break calendar and confirm each developer's available hours, hardware access, and any shared GPU time.
+- [ ] Assign NoneTP to identify an authorized fixed camera or an accessible lab camera pointed at traffic. Check for a continuous feed, a stable view, and the ability to test a disconnect. Track access alongside the recorded work.
 - [ ] Record the metric set and minimum per-class quality criteria before final evaluation. M1/M2 may establish feasibility; freeze the criteria before evaluating the final test set. Define what improvement or limitation the fine-tuning experiment should demonstrate.
 - [ ] Create one small shared smoke-test input or reference to it. NoneTP can use labeled synthetic tracks until M2 produces real output. Each developer checks that they can consume the other's agreed file/type format.
 
@@ -116,7 +122,7 @@ M3 can continue while NoneTP builds N5-N7. J2 uses the initial baseline/provisio
 
 **Exit:** A genuine model-to-database path works, with any baseline class limitations clearly recorded. This is an integration milestone, not final model-quality acceptance.
 
-### J3: Finish one product and two portfolio stories
+### J3: Deliver the recorded-footage demo
 
 **Owners:** Both. **Files:** `docs/demo.md`, `docs/evaluation.md`, `docs/ml-experiments.md`, `README.md`.
 
@@ -128,21 +134,32 @@ M3 can continue while NoneTP builds N5-N7. J2 uses the initial baseline/provisio
 - [ ] NoneTP records contracts, SQL/storage decisions, transactional/duplicate handling, API integration, deployment reproduction, and reliability evidence.
 - [ ] Both record individual commits/PRs or task contributions and rehearse a short explanation of the full architecture and their own work.
 
-**Exit:** A reproducible shared demo plus distinct, evidence-backed ML and pipeline contributions. Training loss alone, fixture-only output, or a dashboard screenshot is not the final product.
+**Exit:** A reproducible recorded-footage demo and measured contributions from both developers. Use the same counting line, model settings, and a manually counted clip as the comparison for N9.
 
-## Suggested cadence and capacity
+### J4: Demonstrate real-time analysis on one CCTV camera
 
-This is a milestone order, not a fixed deadline or an assumption that both developers have equal free time.
+**Owners:** NoneTP runs the live pipeline and measures delay and recovery. Puntawit reviews tracking and compares observed crossings with model counts. Record results in the [live validation task](2026-10-28-pipeline-workstream.md#task-n10-one-camera-live-ingestion-and-dashboard).
+
+- [ ] Run one authorized fixed camera through the local worker, database, API, and dashboard for at least **15 minutes of steady operation**. Show counts by type and volume by minute, with the latest update time and connection state.
+- [ ] Report camera and processed frame rates, dropped frames, and the 95th-percentile delay from receipt of a crossing frame to its count appearing on the dashboard. Suggested target: **8 seconds or less** in steady operation, with no growing backlog. Confirm the target and count tolerances before running N9.
+- [ ] Compare a manually observed segment with reported counts by class using the same counting line. Report any classes absent from the live sample and use the recorded evaluation for four-class coverage.
+- [ ] Interrupt the input once and restore it. Observe the reconnecting state, the gap in coverage, and the return of new counts. Verify that retries leave existing counts intact and that tracking does not infer crossings across the outage.
+
+**Exit:** The actual camera passes the agreed latency, counting, and recovery checks. A replay benchmark is evidence for N9. If access remains unavailable, record J4 as blocked by camera access.
+
+## Winter break roadmap
+
+Both developers have the full winter break. Agree on dates and individual availability at J1 and reserve time after J3 for N9, N10, and J4. Check camera access early so the live demo has a usable source when the recorded system is ready.
 
 | Window | NoneTP | Puntawit | Shared checkpoint |
 | --- | --- | --- | --- |
-| Opening sessions | N1, then N2/N3 | M1, then M2 | J1; agree labels, time, and contract |
-| Middle sessions | N4/N5, then N6 | Baseline/tracking, then M3 | J2 as soon as N4/M2 are ready |
-| Closing sessions | N7 and integration fixes | M4/M5 and ML report | N8/J3; compare counts and record demo |
+| Start of break | Define the shared contract, then build the database and counter | Audit the data, check pickup labels, and set up the baseline | J1, then N1-N3 and M1-M2 |
+| Middle of break | Build the worker, API, and dashboard | Prepare the tracked adapter and fine-tune | J2 once N4 and M2 are ready |
+| Recorded-footage milestone | Finish local setup and integrate the tuned model | Evaluate held-out footage and hand off the tuned adapter | N8/J3, including a comparison with manual counts |
+| After the recorded demo | Benchmark native-speed replay and connect one fixed camera | Validate live settings and check counts at the chosen frame rate | N9 replay benchmark, then N10 live input and recovery |
+| End of break | Run the camera demo and record latency and recovery | Verify live counts and document model limitations | J4 single-camera acceptance |
 
-NoneTP has stated roughly 12-21 hours over 2-3 weeks. The pipeline plan carries an approximately 18-hour target plus contingency, not a guarantee. Puntawit's time and training setup are still unknown. At each joint checkpoint, update this board with actual progress and remaining work; annotation, pickup-label coverage, GPU compatibility, and training runtime may change the schedule.
-
-If time becomes tight, simplify styling and nonessential UI interactions first. Changing the four classes, removing fine-tuning, or dropping the integrated dashboard changes the accepted scope and must be agreed together. Record an incomplete milestone accurately rather than calling it phase-one completion.
+If time becomes tight, simplify styling and nonessential UI interactions first. At each checkpoint, track the remaining work and update the schedule together.
 
 ## Working agreements
 
@@ -166,6 +183,8 @@ If time becomes tight, simplify styling and nonessential UI interactions first. 
 | Training hyperparameters and checkpoint selection | Puntawit | M3 |
 | Model/GPU dependency compatibility | Puntawit; NoneTP checks local worker integration | M2/J2 |
 | Individual availability and shared GPU access | Both | J1 |
+| Authorized camera, stream format, access and disconnect test | NoneTP | Start at J1, confirm before N10 camera testing |
+| Live latency and per-class count tolerances | Both | Before N9 |
 
 ## Execution handoff
 

@@ -24,7 +24,7 @@
 - Keep video assets and credentials out of Git; document data provenance and reuse conditions once footage is selected.
 - Keep train, validation, and test source sequences separate; adjacent frames from the same sequence cannot become independent evidence of generalization.
 - Freeze the selected checkpoint and inference settings before final held-out evaluation. Use validation results for tuning.
-- Live CCTV and fuel-type classification remain outside phase one.
+- The recorded footage milestone comes first. Puntawit helps validate counting at the chosen frame rate during N9 and checks tracking and per-class counts at the live camera demo in J4. Fuel-type classification remains future work.
 
 ## Review Focus
 
@@ -156,6 +156,6 @@ Metric policy: report per-class precision, recall, and AP using the selected fra
 
 ## Execution and completion
 
-Puntawit's model task completion is evidenced by the data/split manifests, reproducible fine-tuning, held-out evaluation, and a working tuned adapter. The project's completion is J3 in the central plan. GPU speed and four-second dashboard refresh are separate measurements.
+Puntawit's model task completion is evidenced by the data/split manifests, reproducible fine-tuning, held-out evaluation, and a working tuned adapter. The recorded demo is J3 and the final camera demo is J4. For N9, compare the manually counted clip with recorded-mode and paced-replay counts by class. For J4, review the manual counts and tracking around the disconnect, and document classes absent from the live sample. GPU speed and four-second dashboard refresh are separate measurements.
 
 Framework-specific command syntax is deliberately decided in M2 and recorded in the experiment notes before M3 execution. This plan does not claim a model/dataset has already been chosen or that either developer has completed a task. Keep source code tests tied to the relevant boundary and use actual training/evaluation runs for model-quality evidence.

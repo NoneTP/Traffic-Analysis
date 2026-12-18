@@ -2,13 +2,13 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Build the approved local video-to-statistics pipeline, API, and dashboard, then integrate Puntawit's selected ML adapter when ready.
+**Goal:** Deliver the recorded-footage system first, then use Puntawit's tuned model to deliver real-time traffic statistics from one fixed CCTV camera.
 
 **Architecture:** A native Python processor reads a preselected video and incrementally stores crossing events in PostgreSQL. FastAPI serves consistent run statistics to a React dashboard polling every four seconds. Puntawit will fine-tune a pretrained model; his specific model, data, and training configuration remain open, while labeled fixtures allow independent pipeline development.
 
 **Tech Stack:** Python, OpenCV, Pydantic, PostgreSQL, Psycopg, FastAPI, React, TypeScript, Vite, Docker Compose; pytest and Vitest/React Testing Library for meaningful behavior checks.
 
-**Central plan:** [Team roadmap and ownership](2026-10-28-traffic-analysis.md). This file supplies the detailed N1-N8 pipeline tasks.
+**Central plan:** [Team roadmap and ownership](2026-10-28-traffic-analysis.md). This file supplies the detailed N1-N10 pipeline tasks.
 
 **Spec:** [Approved design](../specs/2026-10-28-traffic-analysis-design.md). Read both documents before implementation.
 
@@ -26,6 +26,7 @@
 - Keep video assets and credentials out of Git; document data provenance and reuse conditions once footage is selected.
 - The chosen run determines all dashboard totals. Counts from other runs are never implicitly added to it.
 - GPU processing is launched separately from Compose initially.
+- The live milestone uses one authorized fixed camera connected to the local worker. The dashboard shows live statistics and coverage. Annotated video download belongs to the recorded workflow.
 
 ## Review Focus
 
@@ -37,9 +38,9 @@
 
 ## Scope, ownership, and effort
 
-This is one integrated delivery, not independent subsystem projects: each task exposes the interface consumed by the next. Tasks N1-N7 deliver a verifiable fixture-backed pipeline; Task N8 is required for the full real-video product. Fine-tuning was confirmed by the user during planning. Framework-specific training commands must be added after Puntawit chooses the model/data; do not invent those choices on his behalf.
+Tasks N1-N7 deliver a verifiable pipeline using fixtures. N8 integrates the tuned model for the recorded-footage demo. N9 benchmarks that system at playback speed, and N10 completes the live camera workflow. Puntawit will document framework-specific training commands after choosing the model and data.
 
-Budget targets for NoneTP are approximately 1, 3, 2, 3, 2, 3, 2, and 2 hours for Tasks N1-N8, respectively: 18 hours plus up to 3 hours of contingency. These are planning targets, not measured estimates or a promise. Puntawit's ML work is additional and unestimated. If available time is closer to 12 hours, report the achieved milestone and remaining work rather than claiming the entire first phase is done. Keep the accepted React interface small.
+Schedule N1-N10 across winter break using the [central roadmap](2026-10-28-traffic-analysis.md#winter-break-roadmap). Confirm availability and begin checking camera access at J1. Revise estimates after J2 and reserve time after the recorded demo at J3 for the replay benchmark and live acceptance at J4.
 
 NoneTP leads Tasks N1-N7; Puntawit reviews the shared contracts and crossing behavior in N1/N3. Task N8 is joint integration work. Puntawit owns the detector/tracker adapter and supplies its class mapping, data, model artifact identity, and evaluation decisions through M1-M5. Agree labels/interfaces in J1 and integrate the initial adapter in J2 after N4/M2, before waiting for the final tuned checkpoint.
 
@@ -228,7 +229,7 @@ These are implementation choices within the approved design, not additional prod
 - [ ] **Step 5: Record observed setup commands, runtime versions, processing throughput, limitations, and contribution ownership.** The dashboard may refresh every four seconds even when video inference is slower than playback. Update docs with that distinction.
 - [ ] **Step 6: Commit this task's files.** Suggested message: `chore: package local services and verify fixture pipeline in CI`.
 
-### Task N8: Joint real-model integration and portfolio acceptance
+### Task N8: Tuned model and recorded-footage acceptance
 
 **Owner:** NoneTP and Puntawit jointly; NoneTP leads system integration.
 
@@ -240,16 +241,43 @@ These are implementation choices within the approved design, not additional prod
 - [ ] **Step 2: Write evaluation tests before the evaluation implementation.** `test_per_class_count_error` compares car predicted=12/reference=10 and motorcycle predicted=3/reference=4; assert absolute errors 2 and 1. `test_zero_reference_does_not_divide_by_zero` asserts absolute error is defined without a percentage denominator. `test_reference_alignment_is_required` rejects duplicate/missing keys and wrong sources. `test_partial_run_cannot_be_used_as_final_evaluation` rejects incomplete run data. Explicit reference zeroes are required; missing labels are not assumed zero.
 - [ ] **Step 3: Run `python -m pytest tests/test_evaluation.py -q`.** Expect the missing evaluator to fail, then implement only the report/CLI interfaces specified above. Run again; expect all assertions to pass. Detection/classification metrics and training experiments remain Puntawit's deliverable, recorded alongside count evaluation once agreed.
 - [ ] **Step 4: Integrate the real adapter using the same contracts.** Require `kind='model'`, actual model artifact hash/config, stable run-local track IDs, supported-class mapping, explicit reset/cleanup, and no fallback to fixture detections. Run a real clip through CLI, database, API, and dashboard; verify the annotated artifact and count totals manually. If the chosen dataset cannot support all four categories, report the shortfall and revisit scope with the user rather than silently dropping a class.
-- [ ] **Step 5: Record actual evidence in `docs/evaluation.md`.** Include source provenance, held-out source-sequence split, manual per-class counts, observed errors, unsupported vehicles, timing/throughput/hardware, ID-switch errors, and what each developer implemented. Link the baseline and fine-tuning experiment records and identify any incompatible baseline classes. Keep baseline and tuned processing runs separate. Do not invent results or pass/fail thresholds. Full completion requires the tuned model and agreed quality criteria, or an explicit scope revision.
+- [ ] **Step 5: Record actual evidence in `docs/evaluation.md`.** Include source provenance, held-out source-sequence split, manual per-class counts, observed errors, unsupported vehicles, timing/throughput/hardware, ID-switch errors, and what each developer implemented. Link the baseline and fine-tuning experiment records and identify any incompatible baseline classes. Keep baseline and tuned processing runs separate. Record acceptance against the agreed quality criteria at J3.
 - [ ] **Step 6: Run all applicable checks from Task N7 plus the real-video demo and evaluation command.** Expect truthful metrics, correct four-class storage/UI, one-run totals, incremental updates, and downloadable annotated output. Run a final diff review and commit the adapter/evaluation/docs changes separately from any large data/model files. Suggested message: `feat: integrate real vehicle model and document measured traffic results`.
+
+### Task N9: Benchmark the tuned pipeline at playback speed
+
+**Owners:** NoneTP measures performance on the RTX 3060 laptop. Puntawit compares counts. **Depends on:** J3.
+
+**Files:** Add `src/traffic_analysis/replay.py`, `tests/test_replay.py`, and `docs/live-validation.md`. Extend `cli.py` and document the benchmark in `docs/demo.md`.
+
+**Interfaces:** `pace_frames(frames: Iterable[VideoFrame]) -> Iterator[VideoFrame]` schedules each frame by `video_ms` against a monotonic clock. `traffic process ... --pace native` uses that schedule with a producer independent of the worker. For replay and live, a bounded frame buffer keeps the newest pending frame when the worker falls behind and records the number of superseded frames. Record receipt time before the buffer so measured delays include time spent waiting there.
+
+- [ ] Agree the latency target and class-specific count tolerances before the benchmark. Use the manual reference from J3 and the same counting line and tuned checkpoint. Record the clip, model identity,/laptop settings, resolution, and frame rate in the report.
+- [ ] Test native pacing with a controllable clock and a slow consumer. Verify that the source publishes at media timestamps, the buffer stays bounded, and superseded frames increment the drop counter. Run `python -m pytest tests/test_replay.py -q` before and after implementation.
+- [ ] Run the replay with the dashboard polling. Record input and processed FPS, drop count, whether lag grows, and the 95th-percentile delay from crossing-frame receipt to first display of the corresponding count. Match the receipt time and cumulative count for each crossing to the first dashboard refresh that includes it in the same run. Label the measurement as receipt-to-dashboard delay since it excludes time spent in the camera or network before receipt.
+- [ ] Compare replay and recorded-mode counts with the manual reference by class. If throughput is low, try a lower inference resolution or rate and repeat the comparison. Carry the measured configuration into N10 when it meets the agreed latency and count targets. Log any throughput or quality gap as work to resolve before live acceptance.
+
+### Task N10: One-camera live ingestion and dashboard
+
+**Owners:** NoneTP owns camera input, persistence, API, and dashboard. Puntawit checks tracking and counts. **Depends on:** N9 and access to one authorized fixed camera.
+
+**Files:** Add `src/traffic_analysis/live.py`, `migrations/002_live_sessions.sql`, `tests/test_live.py`, and `frontend/src/LiveStatus.test.tsx`. Extend `cli.py`, `db.py`, `api.py`, the dashboard, and `docs/live-validation.md`.
+
+**Interfaces:** `traffic live --camera CAMERA_ID` opens the configured continuous feed with the tested settings from N9. Reuse `TrackerAdapter` and `LineCounter`. `GET /api/live` lists sessions by ID, camera name, start time, and connection state. `GET /api/live/{session_id}/stats` returns class totals, UTC minute buckets with coverage state, connection state, the time of the last processed frame, and time basis (`capture` or `receipt`). The dashboard lets the user select a camera session and polls at its existing cadence. Each operator start creates a separate session. Reconnects stay within that session and start a new tracking segment.
+
+- [ ] Confirm the actual stream format and verify that the chosen camera reader can time out and reopen on the target Windows environment. Use the validated camera view and counting line. Supply stream credentials through local configuration and omit them from logs, the API, and committed files.
+- [ ] Test a stream that stalls, reconnects, and reuses an old tracker ID. Verify no inferred crossing across the gap, independent counts for new tracks after reconnect, and idempotent retry of an existing event. Test an observed quiet minute separately from an outage and an incomplete minute. Run `python -m pytest tests/test_live.py -q` before implementation.
+- [ ] Use the bounded buffer from N9 and record drops. On a read timeout, mark the session reconnecting, close the reader, and retry with capped backoff. Clear any buffered frames and reset the tracker and counter before accepting frames from the new segment. Persist event uniqueness using `(session_id, segment_id, track_id, line_id)` so repeated writes preserve counts and reused track IDs can count in a later segment. Store gaps and minute coverage with UTC event times. Select a reliable UTC capture clock for the session or use receipt time. On a clock reset, start a new segment and record the discontinuity. Reject overlapping frames when reliable source timestamps make them identifiable.
+- [ ] Use the live stats response to display class totals, volume, latest processed-frame time, and connection state (`connecting`, `connected`, `reconnecting`, or `stopped`). Mark minutes with missing coverage as partial or unavailable, based on observed coverage. Display a zero only for an observed interval with no crossings. Keep previous valid counts visible during reconnect. Make replayed input identifiable in the benchmark so it remains distinct from actual camera results.
+- [ ] Verify connection and coverage states in the frontend test. Run the live test suite, recorded regression suite, and frontend checks. Run the real camera demo in J4. Save the measured delay, FPS, drop count, manual count comparison, and disconnect results in `docs/live-validation.md`.
 
 ## Completion and execution handoff
 
-Completion is the real-video system in Task N8 meeting the agreed model-quality criteria. Tasks N1-N7 alone establish a working pipeline demonstrator. No public deployment or fuel-type/live-CCTV work is implied.
+J3 accepts recorded footage. J4 accepts the winter-break project when the single camera meets the agreed latency, count, and recovery criteria. Keep the replay benchmark as reproducible evidence and record any unresolved camera access or performance issue in the central roadmap.
 
 This plan has been self-reviewed for spec coverage, matching names/types across tasks, the five review-focus conditions, and proportion. Its commands are future verification instructions; they have not been executed against an implementation because product code has not been written.
 
-Use the central team plan for milestone status, cross-workstream dependencies, and execution handoff. NoneTP can begin pipeline work with labeled fixtures after J1 establishes the shared contract; full delivery requires Puntawit's tuned-model handoff and both developers' joint acceptance.
+Use the central team plan for milestone status and dependencies. NoneTP can begin pipeline work with labeled fixtures after J1 establishes the shared contract. Puntawit's tuned-model handoff supports J3 and the subsequent live benchmark.
 
 ## Primary references checked during planning
 

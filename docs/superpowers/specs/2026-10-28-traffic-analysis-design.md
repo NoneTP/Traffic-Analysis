@@ -1,7 +1,7 @@
 # Traffic Analysis: Phase-One Design
 
 Date: 2026-10-28
-Status: Approved by the user on 2026-10-28 ("LGTM"). Updated the same day: Puntawit wants to fine-tune a pretrained model, and the shared plan identifies both developers as NoneTP and Puntawit. Specific model, data, and training settings remain deferred.
+Status: The original recorded-footage design was approved on 2026-10-28. The winter-break scope now includes a single-camera live milestone after the recorded demo. Specific model, data, and training settings remain open.
 
 ## Intent and context
 
@@ -11,10 +11,10 @@ targeting an ML role. The available internship brochure does not establish a
 specific employer technology stack or assessment rubric.
 
 The project should demonstrate individual engineering decisions, measurable
-results, and an integrated working system. NoneTP's stated availability is
-6-7 hours per week over roughly 2-3 weeks before finals, interpreted as about
-12-21 hours of his time. Puntawit's availability and hardware are unknown.
-NoneTP has an RTX 3060 laptop; GPU memory and actual throughput are unverified.
+results, and an integrated working system. NoneTP and Puntawit have the full
+winter break for development. Each developer's available hours during the break
+will be confirmed at the kickoff. NoneTP has an RTX 3060 laptop. Puntawit's
+hardware access and the model's actual throughput still need to be confirmed.
 At initial discovery, the repository contained only a title in README.md. The
 [central team plan](../plans/2026-10-28-traffic-analysis.md) now tracks both
 developers' tasks and joint checkpoints, with separate detailed workstream plans.
@@ -30,15 +30,37 @@ developers' tasks and joint checkpoints, with separate detailed workstream plans
 - Make an annotated video available after processing completes.
 - Use FastAPI and React for the application.
 
-The first phase includes the full system, not just a model demonstration.
+The recorded-footage milestone delivers the integrated system first. The live
+milestone below completes the winter-break scope.
+
+## Single-camera live milestone
+
+After the recorded demo, run the same tuned model and counting logic on a clip
+replayed at its original speed. Use the benchmark to select ingest and inference
+settings, then demonstrate one authorized fixed CCTV camera on the local system.
+
+- Show live class totals, volume by minute, connection status, and the most
+  recent update time. Keep the existing 3-5 second dashboard refresh cadence.
+- Timestamp live crossings in UTC using reliable capture time when available.
+  Otherwise use the worker's frame receipt time and label that time basis.
+- Bound the frame buffer. Track processing lag, dropped frames, and effective
+  processing FPS so the team can assess freshness and count quality together.
+- Reconnect after an interruption and record the period with missing coverage.
+  Reset tracker and crossing state across the gap. Keep previously committed
+  counts and make event-write retries safe within the same camera session.
+- Distinguish unavailable coverage from an observed minute with zero crossings.
+  Record partial minutes and retain a camera session's totals across reconnects.
+- Verify a sustained run on the actual camera, compare with manual counts, and
+  test an intentional interruption and recovery. The team sets latency and count
+  targets before benchmarking. See [J4 acceptance](../plans/2026-10-28-traffic-analysis.md#j4-demonstrate-real-time-analysis-on-one-cctv-camera).
 
 ## Future goals and exclusions from phase one
 
-Future goals are live CCTV input and experimental fuel-type classification.
+Experimental fuel-type classification remains a future goal.
 Phase one does not include public deployment, browser uploads, accounts,
-multi-camera identity matching, live annotated-video streaming, speed estimation,
-or congestion scoring. These exclusions are proposed scope boundaries based on
-the agreed local, preselected-video workflow.
+multiple live cameras, multi-camera identity matching, live annotated-video
+streaming, speed estimation, or congestion scoring. Annotated video download is
+part of the recorded workflow.
 
 Fuel type is separate from vehicle body type. EV/petrol classification is a
 stretch goal requiring suitable labeled data and an explicit treatment of
@@ -46,7 +68,7 @@ hybrids, diesel, and uncertain predictions; it is not an acceptance criterion.
 
 ## Constraints and anti-goals
 
-- Keep the project achievable alongside three university projects.
+- Plan milestones across winter break based on both developers' availability.
 - Fine-tune a pretrained vehicle model; the user confirmed this is the ML
   developer's intended contribution. Keep detector, tracker, model framework,
   dataset, and detailed training configuration open for him.
@@ -135,10 +157,9 @@ viewing statistics. A browser start button is not required by the agreed scope.
 One video is processed at a time in the first version. No message broker or
 distributed scheduler is needed for the proposed workflow.
 
-The source-reading code should have a clear boundary so a live-stream reader can
-be added later. Live input will still require new work for reconnects, dropped
-frames, clock handling, and longer-running storage; it is not promised as a URL
-replacement alone.
+Keep the reader boundary clear so both recorded and live sources can supply
+frames to the same adapter and counter. Live sessions handle reconnects, clock
+differences, dropped frames, and coverage independently of file completion.
 
 ## Counting and time semantics
 
@@ -234,7 +255,7 @@ Serve artifacts by run identity, not by accepting arbitrary filesystem paths.
 Bind local services to the local machine by default. Document configuration and
 service startup. GPU processing is launched separately from Compose initially.
 
-## Evidence required for completion
+## Evidence required for the recorded milestone
 
 - A real recorded-video demo traverses model/tracking, crossing logic, storage,
   API, and dashboard, including all four supported class definitions.
@@ -279,9 +300,8 @@ These decisions remain visible dependencies. Pipeline/API/dashboard development
 can proceed against the proposed boundary after design approval; integration and
 full phase-one completion depend on resolving the ML decisions.
 
-## Approval boundary
+## Planning record
 
-This document records agreed requirements and explicitly marked assistant
-proposals, accepted by the user on 2026-10-28. Proceed to implementation planning.
-Approval does not settle the intentionally deferred ML decisions or authorize
-public deployment.
+The recorded workflow was approved on 2026-10-28. The single-camera milestone
+adds the live requirements above at the user's request. The team will confirm
+camera access, model settings, and benchmark targets during the winter break.
