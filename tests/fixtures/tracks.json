@@ -1,0 +1,24 @@
+[
+  {
+    "frame_index": 0,
+    "detections": [
+      {"track_id": "car-1", "vehicle_class": "car", "confidence": 1.0, "bbox": {"x1": 8, "y1": 28, "x2": 20, "y2": 42}},
+      {"track_id": "truck-1", "vehicle_class": "truck", "confidence": 1.0, "bbox": {"x1": 26, "y1": 24, "x2": 40, "y2": 42}},
+      {"track_id": "motorcycle-1", "vehicle_class": "motorcycle", "confidence": 1.0, "bbox": {"x1": 46, "y1": 34, "x2": 53, "y2": 42}},
+      {"track_id": "pickup-1", "vehicle_class": "pickup_truck", "confidence": 1.0, "bbox": {"x1": 62, "y1": 28, "x2": 74, "y2": 42}},
+      {"track_id": "van-1", "vehicle_class": "van", "confidence": 1.0, "bbox": {"x1": 80, "y1": 26, "x2": 92, "y2": 42}},
+      {"track_id": "bus-1", "vehicle_class": "bus", "confidence": 1.0, "bbox": {"x1": 98, "y1": 22, "x2": 114, "y2": 42}}
+    ]
+  },
+  {
+    "frame_index": 1,
+    "detections": [
+      {"track_id": "car-1", "vehicle_class": "car", "confidence": 1.0, "bbox": {"x1": 8, "y1": 40, "x2": 20, "y2": 54}},
+      {"track_id": "truck-1", "vehicle_class": "truck", "confidence": 1.0, "bbox": {"x1": 26, "y1": 36, "x2": 40, "y2": 54}},
+      {"track_id": "motorcycle-1", "vehicle_class": "motorcycle", "confidence": 1.0, "bbox": {"x1": 46, "y1": 46, "x2": 53, "y2": 54}},
+      {"track_id": "pickup-1", "vehicle_class": "pickup_truck", "confidence": 1.0, "bbox": {"x1": 62, "y1": 40, "x2": 74, "y2": 54}},
+      {"track_id": "van-1", "vehicle_class": "van", "confidence": 1.0, "bbox": {"x1": 80, "y1": 38, "x2": 92, "y2": 54}},
+      {"track_id": "bus-1", "vehicle_class": "bus", "confidence": 1.0, "bbox": {"x1": 98, "y1": 34, "x2": 114, "y2": 54}}
+    ]
+  }
+]

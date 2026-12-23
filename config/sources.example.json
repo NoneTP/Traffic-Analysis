@@ -1,0 +1,17 @@
+{
+  "sources": [
+    {
+      "source_id": "fixture-intersection",
+      "name": "Synthetic intersection",
+      "path": "../data/fixture.mp4",
+      "provenance": "Project-generated synthetic clip for pipeline testing",
+      "timing_mode": "cfr",
+      "line": {
+        "line_id": "main",
+        "start": {"x": 4, "y": 48},
+        "end": {"x": 116, "y": 48},
+        "tolerance_px": 3.0
+      }
+    }
+  ]
+}

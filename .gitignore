@@ -1,2 +1,8 @@
 /data/
 __pycache__/
+.env
+.env.*
+!.env.example
+.venv/
+*.egg-info/
+.pytest_cache/
