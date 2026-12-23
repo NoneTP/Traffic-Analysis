@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><meta charset="UTF-8"><title>TR1 • Detector comparison</title>
+<style>
+body{margin:2% auto;width:96%;background:#0e1923;color:#eaf3fc;font:15px system-ui}h2{margin:10px 0}
+table{border-collapse:collapse;width:100%}td,th{padding:6px 10px;text-align:right;border-bottom:1px solid #32536b}
+th{color:#a6cbe0}td:first-child,th:first-child{text-align:left}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+canvas{width:100%;cursor:zoom-in}main.big{display:block}
+button,select{background:#213447;color:white;padding:7px;border:1px solid #718393;border-radius:4px}p{line-height:1.5}
+@media(max-width:900px){main{display:block}}
+main.original{display:block}main.original div:not(:first-child){display:none}
+main div{font-weight:600;padding:6px 0}main div:first-child{color:cyan}
+</style>
+<h2>TR1 · 54-frame detector comparison</h2>
+<table><thead><tr><th>CPU · batch 1</th><th>Flagged / 54</th><th>Flagged / 33 clear</th><th>Alerts</th><th>Visible</th><th>Unsure</th><th>Redundant</th><th>Mean ms</th><th>FPS</th></tr></thead><tbody></tbody></table>
+<p>Score ≥ 0.50 · best overlap with any source box &lt; 0.25. Visible means a likely unboxed vehicle, independent of class. Frame alerts may concern a different vehicle from the audit example. Counts are screening results only.</p>
+<button id="prev">Previous</button> <select id="choose"></select> <button id="next">Next</button>
+<label><input id="original" type="checkbox">Original labels only</label> <label><input id="all" type="checkbox">Show matched detections</label> <button id="size">Toggle full width</button>
+<p id="desc"></p>
+<p><span style="color:cyan">Cyan · original</span> ／ <span style="color:#ffdd56">Yellow · visible vehicle</span> ／ <span style="color:#ff91dd">Pink · uncertain</span> ／ <span style="color:#ff7777">Red · redundant</span> ／ Grey · matched</p>
+<main></main>
+<script>
+const [stats,data]=/*DATA*/,get=id=>document.getElementById(id),pick=get('choose'),main=document.querySelector('main');
+for(const r of stats){const tr=document.querySelector('tbody').insertRow();for(const i of [0,1,2,5,6,7,8,9,11])tr.insertCell().textContent=r[i]}
+data.forEach((r,i)=>pick.add(new Option((i+1)+' · '+r.file,i)));
+let ticket=0;
+function render(){
+ const t=++ticket,r=data[pick.selectedIndex],im=new Image(); main.replaceChildren();
+ get('desc').textContent='Audit · '+r.signal+' — '+r.example;
+ im.onload=()=>{
+ if(ticket!==t)return;
+ [[],...r.predictions].forEach((pred,j)=>{
+ const div=document.createElement('div'),c=document.createElement('canvas'),ctx=c.getContext('2d');
+ div.textContent=j===0?'TR1 · Original Labels · '+r.boxes.length+' boxes · '+r.boxes.map(b=>b.label).join(', '):stats[j-1][0]+' · '+pred.filter(p=>p.flag).length+' alerts';
+ main.append(div);div.append(c);c.width=im.width;c.height=im.height;ctx.drawImage(im,0,0);
+ const draw=([x,y,a,b],col,txt)=>{
+ ctx.strokeStyle=col;ctx.lineWidth=3;ctx.strokeRect(x,y,a-x,b-y);
+ if(txt){const h=j===0?32:23;ctx.font='bold '+(h-5)+'px system-ui';ctx.fillStyle='#101b27';const w=ctx.measureText(txt).width+6,l=Math.min(x,c.width-w),top=Math.max(y-h,0);ctx.fillRect(l,top,w,h);ctx.fillStyle=col;ctx.fillText(txt,l+3,top+h-5)}
+ };
+ r.boxes.forEach(b=>draw(b.xy,'cyan',j===0?b.label:''));
+ for(const p of pred)if(p.flag||get('all').checked)draw(p.box.map((x,k)=>x*(k%2?im.height:im.width)),!p.flag?'#aaa':p.finding==='visible_vehicle'?'#ffdd56':p.finding==='uncertain'?'#ff91dd':'#ff7777',(p.id?'#'+p.id+' ':'')+p.label+' '+p.score.toFixed(2));
+ c.onclick=()=>main.classList.toggle('big')
+ })};
+ im.src='../../../raw/TR1/train/images/'+encodeURIComponent(r.file)
+}
+pick.onchange=get('all').onchange=render;pick.selectedIndex=44;
+function mode(){const only=location.hash==='#original';get('original').checked=only;main.classList.toggle('original',only);get('all').disabled=get('size').disabled=only}
+get('original').onchange=()=>{location.hash=get('original').checked?'original':'compare'};
+window.onhashchange=mode;mode();
+for(const [id,d] of [['prev',-1],['next',1]])get(id).onclick=()=>{pick.selectedIndex=(pick.selectedIndex+d+data.length)%data.length;render()};
+get('size').onclick=()=>main.classList.toggle('big');render()
+</script></html>

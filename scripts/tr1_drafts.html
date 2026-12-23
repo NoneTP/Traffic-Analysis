@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>TR1 annotation review</title>
+<style>
+body{background:#0e1923;color:#eef6fb;font:16px system-ui;margin:1.3em auto;width:95%}
+button,select,input{font:inherit;padding:6px 10px;background:#213447;color:white;border:1px solid #718393;border-radius:5px}
+button{cursor:pointer}label{margin-right:15px}canvas{width:100%}p{line-height:1.6}b{color:#8ce9ff}
+</style>
+<h2>TR1 · Training annotation review</h2>
+<p>Working copies only. No frame is approved for training. Check every visible target including parked vehicles and side roads. A missing prediction does not clear a frame.</p>
+<select id="filter"><option value="">All retained frames</option><option value="check_unmatched">Detector proposals</option><option value="full_review_hold">Four flagged frames</option><option value="audit_">Audit flags</option><option value="bike">Bike</option><option value="trailer">Trailer</option><option value="verify_source">Source unknown</option></select>
+<input type="search" id="query" placeholder="Camera or filename">
+<button id="prev">Previous</button> <button id="next">Next</button> <span id="count"></span>
+<p><b id="name"></b> <span id="status"></span></p>
+<label style="color:#52f7ac"><input id="draft" type="checkbox" checked>Draft boxes</label>
+<label style="color:#ffdf58"><input id="model" type="checkbox" checked>SSDLite suggestions</label>
+<label style="color:#ff98de"><input id="manual" type="checkbox">Earlier rough candidates</label>
+<label><input id="zoom" type="checkbox">Native size</label>
+<p id="warning"></p><canvas id="pic"></canvas>
+<script>
+const frames=/*RECORDS*/, el=id=>document.getElementById(id), canvas=el('pic'),ctx=canvas.getContext('2d');
+let names=[],i=0,seq=0;
+function show(){
+ const token=++seq, name=names[i], row=frames[name];
+ el('count').textContent=names.length?(i+1)+' / '+names.length:'No results';
+ el('name').textContent=name||'';
+ el('status').textContent=row?[row.state,row.reasons,row.detector].join(' · '):'';
+ el('warning').textContent='';canvas.hidden=true;if(!row)return;
+ const im=new Image();
+ im.onerror=()=>{if(token===seq)el('warning').textContent='Keep this file in data/working/review alongside the project raw data.'};
+ im.onload=()=>{
+ if(token!==seq)return;
+ const w=canvas.width=im.width,h=canvas.height=im.height;
+ canvas.hidden=false;canvas.style.width=el('zoom').checked?w+'px':'100%';
+ ctx.drawImage(im,0,0);ctx.font='bold 17px system-ui';
+ for(const [id,boxes,color] of [['draft',row.boxes,'#52f7ac'],['model',row.candidates,'#ffdf58'],['manual',row.notes,'#ff98de']]){
+ if(!el(id).checked)continue;
+ for(let [label,x,y,r,b] of boxes){
+ if(id!=='manual'){x*=w;r*=w;y*=h;b*=h}
+ ctx.strokeStyle=color;ctx.lineWidth=3;ctx.strokeRect(x,y,r-x,b-y);
+ const textWidth=ctx.measureText(label).width+8,left=Math.min(x,w-textWidth),top=Math.max(y-22,0);
+ ctx.fillStyle='#101b27ef';ctx.fillRect(left,top,textWidth,22);ctx.fillStyle=color;ctx.fillText(label,left+3,top+17);
+ }
+ }
+ }; im.src='../../raw/TR1/train/images/'+encodeURIComponent(name);
+}
+function reset(){names=Object.keys(frames).filter(n=>frames[n].reasons.includes(el('filter').value)&&n.includes(el('query').value.trim()));i=0;show()}
+function step(d){if(names.length){i=(i+d+names.length)%names.length;show()}}
+el('prev').onclick=()=>step(-1);el('next').onclick=()=>step(1);
+el('filter').onchange=reset;el('query').oninput=reset;
+for(const id of ['draft','model','manual','zoom'])el(id).onchange=show;
+reset()
+</script></html>

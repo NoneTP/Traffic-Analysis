@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="th">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TR1 · ตรวจภาพและป้ายกำกับ</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:24px;max-width:1360px;background:#101820;color:#edf3f8;font:16px system-ui}
+h1{font-size:24px;margin:0}p,small{color:#abbecd}p{margin:4px 0 16px}
+nav,header,footer,#legend{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header,footer{justify-content:space-between}nav{background:#1b2a36;padding:14px;border-radius:12px}
+input,select,button{font:inherit;background:#0e1923;color:inherit;border:1px solid #405563;border-radius:7px;padding:6px 10px}
+button{cursor:pointer}button:hover{border-color:#6ee7ce}button:disabled{opacity:.45}input[type=search]{max-width:210px}
+figure{position:relative;width:fit-content;margin:16px auto}img{display:block;max-width:100%;max-height:61vh}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+strong{overflow-wrap:anywhere}#legend{margin:12px 0}#legend span{border-bottom:3px solid;padding:4px}
+#meta{color:#fdd67d}footer{margin-top:14px}a{color:#7de1d1}
+</style>
+<header><h1>TR1 · ตรวจภาพและป้ายกำกับ</h1><a href="images.csv">ตารางข้อมูล CSV</a></header>
+<p>ป้ายต้นฉบับ 7 คลาส · unknown หมายถึงอ่านรหัสกล้องจากชื่อไฟล์ไม่ได้ · ใช้ปุ่ม ← → เพื่อเลื่อนภาพ</p>
+<nav>
+<label>ชุด <select id="split"><option value="">ทั้งหมด</option></select></label>
+<label>กล้อง <select id="cam"><option value="">ทั้งหมด</option></select></label>
+<label>คลาส <select id="cls"><option value="">ทั้งหมด</option></select></label>
+<label>สถานะ <select id="flag"><option value="">ทั้งหมด</option></select></label>
+<input type="search" id="search" aria-label="ชื่อไฟล์" placeholder="ค้นชื่อไฟล์">
+<label><input type="checkbox" id="show" checked> แสดงกรอบ</label>
+</nav>
+<div id="legend"></div>
+<header><strong id="name"></strong><span id="meta"></span></header>
+<figure><img id="photo" alt="ภาพต้นฉบับ TR1"><canvas id="overlay"></canvas></figure>
+<footer><button id="prev">← ก่อนหน้า</button><span id="position"></span><button id="random">สุ่มภาพ</button><button id="next">ถัดไป →</button></footer>
+<script>
+const [classes,rows] = /*DATA*/null;
+const el = id => document.getElementById(id);
+const colors = ['#78f7eb','#ffae51','#e5ff76','#fc8ed4','#a5bbff','#f98076','#d4a6ff'];
+const photo=el('photo'), canvas=el('overlay');
+let results=[], index=0;
+function options(id, values){
+  for(const v of new Set(values)) el(id).add(new Option(v,v));
+}
+options('split',rows.map(r=>r.split));
+options('cam',rows.map(r=>r.camera).sort());
+options('cls',classes);
+options('flag',rows.flatMap(r=>r.flags));
+function filter(){
+  results=rows.filter(r=>
+    (!el('split').value || r.split===el('split').value) &&
+    (!el('cam').value || r.camera===el('cam').value) &&
+    (!el('flag').value || r.flags.includes(el('flag').value)) &&
+    (!el('cls').value || r.boxes.some(b=>classes[b[0]]===el('cls').value)) &&
+    r.file.toLowerCase().includes(el('search').value.trim().toLowerCase()));
+  render(0);
+}
+function render(i){
+  index=i;
+  const r=results[i];
+  el('prev').disabled=i<=0;
+  el('next').disabled=i>=results.length-1;
+  el('random').disabled=!r;
+  el('position').textContent=r ? (i+1)+' / '+results.length : 'ไม่พบภาพ';
+  el('name').textContent=r ? r.split+' / '+r.file : '';
+  el('meta').textContent=r ? [r.width+' × '+r.height,r.boxes.length+' กรอบ', ...r.flags].join(' · ') : '';
+  el('legend').replaceChildren();
+  canvas.width=0;
+  photo.style.display=r?'block':'none';
+  if(!r)return;
+  classes.forEach((c,j)=>{
+    const tag=document.createElement('span');
+    tag.textContent=c+' '+r.boxes.filter(b=>b[0]===j).length;
+    tag.style.borderColor=colors[j];
+    el('legend').append(tag);
+  });
+  photo.src='../../raw/TR1/'+r.split+'/images/'+r.file;
+}
+function draw(){
+  const r=results[index];
+  if(!r || !photo.naturalWidth)return;
+  const W=canvas.width=photo.naturalWidth,H=canvas.height=photo.naturalHeight;
+  if(!el('show').checked)return;
+  const ctx=canvas.getContext('2d'), size=Math.max(12,Math.round(W/90));
+  ctx.lineWidth=Math.max(2,W/700);
+  ctx.font='bold '+size+'px system-ui';
+  for(const [id,x,y,w,h] of r.boxes){
+    const left=(x-w/2)*W, top=(y-h/2)*H;
+    ctx.strokeStyle=ctx.fillStyle=colors[id];
+    ctx.strokeRect(left,top,w*W,h*H);
+    const label=classes[id], tw=ctx.measureText(label).width+8;
+    const tx=Math.max(0,Math.min(left,W-tw)),ty=Math.max(0,top-size-5);
+    ctx.fillRect(tx,ty,tw,size+5);
+    ctx.fillStyle='#08131d';
+    ctx.fillText(label,tx+4,ty+size);
+  }
+}
+photo.onload=draw;
+photo.onerror=()=>{el('meta').textContent='เปิดภาพไม่ได้ ตรวจสอบตำแหน่งโฟลเดอร์ data/raw/TR1'};
+el('show').onchange=draw;
+for(const id of ['split','cam','cls','flag','search'])el(id).oninput=filter;
+el('prev').onclick=()=>render(index-1);
+el('next').onclick=()=>render(index+1);
+el('random').onclick=()=>render(Math.floor(Math.random()*results.length));
+document.onkeydown=e=>{
+  if(['INPUT','SELECT'].includes(e.target.tagName))return;
+  if(e.key==='ArrowLeft')el('prev').click();
+  if(e.key==='ArrowRight')el('next').click();
+};
+const query=new URLSearchParams(location.search);
+for(const id of ['split','cam','cls','flag','search']){
+  if(query.has(id))el(id).value=query.get(id);
+}
+filter();
+</script>
+</html>

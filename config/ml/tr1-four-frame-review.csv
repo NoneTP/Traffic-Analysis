@@ -1,0 +1,104 @@
+﻿file,line,flagged,original,action,proposal,x1,y1,x2,y2,note,frame_status
+f9_frame6500.jpg,1,0,trailer,review,Truck,1,333,322,683,Connected truck and trailer cut off at left edge. Hold for incomplete view.,HOLD
+f9_frame6500.jpg,2,1,bike,change,Pickup,1148,507,1332,777,White cab with people in a separate open bed.,HOLD
+f9_frame6500.jpg,3,0,bus,change,Van,1365,429,1564,695,White short nose and high long roof. Passenger windows visible.,HOLD
+f9_frame6500.jpg,4,0,car,keep,Car,386,534,558,680,White hatchback on left carriageway.,HOLD
+f9_frame6500.jpg,,0,,missing,Unknown,512,207,572,254,Dark vehicle on left service road,HOLD
+f9_frame6500.jpg,,0,,missing,Unknown,662,147,701,179,Farther up left service road,HOLD
+f9_frame6500.jpg,,0,,missing,Unknown,430,176,497,213,Dark vehicle by shops,HOLD
+f9_frame6500.jpg,,0,,missing,Unknown,745,127,761,153,Possible two-wheeler,HOLD
+f9_frame6500.jpg,,0,,missing,Unknown,764,127,778,150,Possible second two-wheeler,HOLD
+f9_frame6500.jpg,,0,,missing,Unknown,787,86,808,115,Distant light vehicle,HOLD
+f9_frame6500.jpg,,0,,missing,Unknown,815,84,842,112,Distant dark vehicle,HOLD
+f9_frame6500.jpg,,0,,missing,Motorcycle,773,169,794,210,Likely rider near left divider,HOLD
+f9_frame6500.jpg,,0,,missing,Unknown,827,146,885,212,High covered rear,HOLD
+f9_frame6500.jpg,,0,,missing,Unknown,891,161,933,212,Beside pole,HOLD
+f9_frame6500.jpg,,0,,missing,Unknown,935,169,954,210,Possible rider partly behind pole,HOLD
+f9_frame6500.jpg,,0,,missing,Unknown,904,106,926,129,Distant dark car shape,HOLD
+f9_frame6500.jpg,,0,,missing,Unknown,852,107,872,133,Distant possible rider,HOLD
+f9_frame6500.jpg,,0,,missing,Car,1057,181,1125,239,White car near median,HOLD
+f9_frame6500.jpg,,0,,missing,Unknown,1054,116,1099,162,White tall vehicle,HOLD
+f9_frame6500.jpg,,0,,missing,Car,1121,137,1170,186,Light passenger profile,HOLD
+f9_frame6500.jpg,,0,,missing,Car,1208,165,1266,207,Dark passenger profile,HOLD
+f9_frame6500.jpg,,0,,missing,Unknown,1213,236,1307,335,Tall grey vehicle. Van or MPV,HOLD
+f9_frame6500.jpg,,0,,missing,Car,1390,327,1504,430,Dark passenger vehicle,HOLD
+f9_frame6500.jpg,,0,,missing,Unknown,1073,84,1085,106,Possible rider,HOLD
+f9_frame6500.jpg,,0,,missing,Unknown,1077,61,1100,85,Distant traffic,HOLD
+f9_frame6500.jpg,,0,,missing,Unknown,1092,66,1128,102,Distant traffic,HOLD
+f9_frame6500.jpg,,0,,missing,Car,1412,146,1462,184,Light vehicle at curb,HOLD
+f9_frame6500.jpg,,0,,missing,Unknown,1470,173,1541,222,Dark vehicle by curb,HOLD
+f9_frame6500.jpg,,0,,missing,Unknown,1527,200,1602,253,Grey vehicle by curb,HOLD
+f9_frame6500.jpg,,0,,missing,Unknown,1609,235,1705,308,Tall light vehicle by curb,HOLD
+f9_frame6500.jpg,,0,,missing,Pickup,1757,319,1885,422,White pickup partly occluded,HOLD
+f9_frame6500.jpg,,0,,missing,Car,1756,368,1881,475,Yellow and green taxi,HOLD
+f9_frame6500.jpg,,0,,missing,Unknown,1891,407,1920,475,Partial vehicle at right edge,HOLD
+cam23_f4_frame7770.jpg,1,0,truck,keep,Truck,1569,133,1661,252,White goods truck with cargo rails.,HOLD
+cam23_f4_frame7770.jpg,2,0,truck,keep,Truck,1454,88,1550,230,Carrier behind a pole. Check occlusion policy.,HOLD
+cam23_f4_frame7770.jpg,3,0,bike,keep,Motorcycle,1504,283,1536,377,Rider on right carriageway.,HOLD
+cam23_f4_frame7770.jpg,4,1,bike,review,Unknown,949,177,1129,323,Four wheels with blue canopy. Pickup or light truck. Cab connection unclear.,HOLD
+cam23_f4_frame7770.jpg,5,1,bike,change,Pickup,471,285,696,406,Silver pickup with open bed.,HOLD
+cam23_f4_frame7770.jpg,6,1,bike,change,Pickup,213,207,400,313,Silver pickup with distinct cab and covered bed.,HOLD
+cam23_f4_frame7770.jpg,7,0,car,keep,Car,178,315,390,431,Dark passenger vehicle with continuous roof.,HOLD
+cam23_f4_frame7770.jpg,,0,,missing,Unknown,107,54,211,102,Light vehicle in forecourt,HOLD
+cam23_f4_frame7770.jpg,,0,,missing,Unknown,929,103,1002,170,Dark vehicle seen from rear,HOLD
+cam23_f4_frame7770.jpg,,0,,missing,Truck,1076,86,1168,192,Tall goods body,HOLD
+cam23_f4_frame7770.jpg,,0,,missing,Unknown,1070,55,1115,113,Light cargo body behind truck,HOLD
+cam23_f4_frame7770.jpg,,0,,missing,Unknown,1209,89,1256,133,Light vehicle near divider,HOLD
+cam23_f4_frame7770.jpg,,0,,missing,Unknown,1017,31,1051,58,Distant light vehicle,HOLD
+cam23_f4_frame7770.jpg,,0,,missing,Unknown,1062,4,1090,24,Near horizon,HOLD
+cam23_f4_frame7770.jpg,,0,,missing,Unknown,1254,9,1275,30,Near horizon,HOLD
+cam23_f4_frame7770.jpg,,0,,missing,Unknown,1345,48,1381,95,Tall vehicle near median,HOLD
+cam23_f4_frame7770.jpg,,0,,missing,Unknown,1350,91,1396,132,Dark vehicle near median,HOLD
+cam23_f4_frame7770.jpg,,0,,missing,Car,1391,57,1426,91,White passenger vehicle,HOLD
+cam23_f4_frame7770.jpg,,0,,missing,Car,1421,93,1460,131,White passenger vehicle,HOLD
+cam23_f4_frame7770.jpg,,0,,missing,Unknown,1423,54,1454,82,Dark vehicle behind white car,HOLD
+cam23_f4_frame7770.jpg,,0,,missing,Unknown,1418,14,1446,39,Far traffic,HOLD
+cam23_f4_frame7770.jpg,,0,,missing,Unknown,1448,44,1464,68,Possible two-wheeler,HOLD
+cam23_f4_frame7770.jpg,,0,,missing,Unknown,1533,64,1550,91,Possible two-wheeler,HOLD
+cam23_f4_frame7770.jpg,,0,,missing,Car,1650,102,1692,134,White service road vehicle,HOLD
+cam23_f4_frame7770.jpg,,0,,missing,Unknown,1681,82,1723,112,Service road vehicle behind white car,HOLD
+f6_frame6450.jpg,1,0,truck,keep,Truck,511,178,660,357,Box truck on left carriageway.,HOLD
+f6_frame6450.jpg,2,1,bike,review,Unknown,1024,211,1099,270,Silver four-wheeler. Possible pickup with cargo behind cab. Front view inconclusive. Red motorcycle is elsewhere.,HOLD
+f6_frame6450.jpg,,0,,missing,Motorcycle,1350,329,1394,418,Red motorcycle and rider on right carriageway,HOLD
+f6_frame6450.jpg,,0,,missing,Pickup,532,164,578,199,Dark open bed on left ramp,HOLD
+f6_frame6450.jpg,,0,,missing,Unknown,591,157,632,186,Light vehicle on left ramp,HOLD
+f6_frame6450.jpg,,0,,missing,Unknown,746,140,767,160,Small dark vehicle on bridge,HOLD
+f6_frame6450.jpg,,0,,missing,Unknown,768,143,792,167,Small light vehicle on bridge,HOLD
+f6_frame6450.jpg,,0,,missing,Unknown,881,122,900,149,Distant tall vehicle,HOLD
+f6_frame6450.jpg,,0,,missing,Unknown,965,105,985,127,Distant white vehicle,HOLD
+f6_frame6450.jpg,,0,,missing,Unknown,979,114,999,132,Distant traffic,HOLD
+f6_frame6450.jpg,,0,,missing,Unknown,1000,117,1019,137,Distant traffic,HOLD
+f6_frame6450.jpg,,0,,missing,Unknown,1014,121,1040,143,Distant green vehicle,HOLD
+cam19_f4_frame11280.jpg,1,0,truck,keep,Truck,1780,252,1914,406,Heavy truck partly cut off at right edge. Review truncation.,HOLD
+cam19_f4_frame11280.jpg,2,0,pickup,review,Unknown,1676,341,1809,491,Silver four-wheeler. Pickup versus SUV unclear from front.,HOLD
+cam19_f4_frame11280.jpg,3,0,pickup,review,Pickup,1555,427,1665,572,Likely pickup. Bed partly visible behind cab.,HOLD
+cam19_f4_frame11280.jpg,4,0,pickup,keep,Pickup,751,237,874,308,Dark pickup with open bed.,HOLD
+cam19_f4_frame11280.jpg,5,0,car,keep,Car,413,328,614,426,White crossover with sloping hood.,HOLD
+cam19_f4_frame11280.jpg,6,0,car,keep,Car,49,355,244,440,Dark sedan by curb.,HOLD
+cam19_f4_frame11280.jpg,7,0,bike,keep,Motorcycle,221,356,316,440,Rider next to dark sedan.,HOLD
+cam19_f4_frame11280.jpg,8,1,bike,review,Possible bicycle,380,246,431,305,Thin wheels and forward riding posture on service road. Do not map to Motorcycle without confirmation.,HOLD
+cam19_f4_frame11280.jpg,9,0,bike,keep,Motorcycle,800,343,873,420,Rider near median.,HOLD
+cam19_f4_frame11280.jpg,,0,,missing,Unknown,431,111,496,149,Dark vehicle on dirt lot,HOLD
+cam19_f4_frame11280.jpg,,0,,missing,Car,664,220,762,269,Silver sedan on service road,HOLD
+cam19_f4_frame11280.jpg,,0,,missing,Car,813,197,898,253,Silver crossover,HOLD
+cam19_f4_frame11280.jpg,,0,,missing,Pickup,969,155,1030,202,Light pickup seen from rear,HOLD
+cam19_f4_frame11280.jpg,,0,,missing,Van,1019,159,1091,216,White panel van,HOLD
+cam19_f4_frame11280.jpg,,0,,missing,Unknown,1182,143,1214,177,Distant vehicle,HOLD
+cam19_f4_frame11280.jpg,,0,,missing,Unknown,1225,117,1250,145,Distant traffic,HOLD
+cam19_f4_frame11280.jpg,,0,,missing,Unknown,1265,124,1289,151,Distant traffic,HOLD
+cam19_f4_frame11280.jpg,,0,,missing,Unknown,1333,111,1357,135,Distant traffic,HOLD
+cam19_f4_frame11280.jpg,,0,,missing,Unknown,1371,108,1396,135,Distant traffic,HOLD
+cam19_f4_frame11280.jpg,,0,,missing,Unknown,1419,124,1451,155,Distant light vehicle,HOLD
+cam19_f4_frame11280.jpg,,0,,missing,Unknown,1398,97,1420,123,Distant traffic,HOLD
+cam19_f4_frame11280.jpg,,0,,missing,Unknown,1547,193,1599,242,Grey vehicle near median,HOLD
+cam19_f4_frame11280.jpg,,0,,missing,Unknown,1541,158,1579,194,Dark vehicle near median,HOLD
+cam19_f4_frame11280.jpg,,0,,missing,Unknown,1540,132,1566,159,Distant white vehicle,HOLD
+cam19_f4_frame11280.jpg,,0,,missing,Unknown,1591,144,1626,176,Light vehicle,HOLD
+cam19_f4_frame11280.jpg,,0,,missing,Car,1600,174,1648,213,White passenger vehicle,HOLD
+cam19_f4_frame11280.jpg,,0,,missing,Unknown,1645,139,1678,170,Light vehicle beside truck,HOLD
+cam19_f4_frame11280.jpg,,0,,missing,Truck,1671,139,1719,201,High cargo body,HOLD
+cam19_f4_frame11280.jpg,,0,,missing,Car,1713,199,1774,254,White passenger vehicle,HOLD
+cam19_f4_frame11280.jpg,,0,,missing,Unknown,1651,108,1679,135,Distant light vehicle,HOLD
+cam19_f4_frame11280.jpg,,0,,missing,Unknown,1711,91,1734,117,Distant light vehicle,HOLD
+cam19_f4_frame11280.jpg,,0,,missing,Unknown,1750,89,1775,114,Distant vehicle,HOLD
+cam19_f4_frame11280.jpg,,0,,missing,Unknown,1794,146,1806,167,Possible rider,HOLD

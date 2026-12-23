@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TR1 · Annotation review</title>
+<style>
+body{font:15px/1.5 system-ui;background:#f5f5ef;color:#132e39;max-width:1480px;margin:auto;padding:2vw}
+h1,h2,p{margin:6px 0 12px}header{font-weight:700;color:#146c70;letter-spacing:2px}
+.grid,main{display:grid;grid-template-columns:1fr 1fr;gap:16px}main{grid-template-columns:2fr 1fr}
+section,aside{min-width:0;background:white;border:1px solid #d5dede;border-radius:12px;padding:14px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:right}
+td,th{padding:4px 6px;border-bottom:1px solid #dde5ea}th{color:#486168;font-size:13px}td:first-child,th:first-child{text-align:left}
+select,button{font:inherit;color:inherit;background:white;border:1px solid #adc3c4;border-radius:6px;padding:6px;max-width:100%;cursor:pointer}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
+svg{display:block;width:100%;background:#101820}aside{max-height:590px}aside button{display:block;text-align:left;width:100%;margin:6px 0;border-left:5px solid var(--tone)}
+small{display:block;color:#43585e}button.active,button:hover{background:#e1f3f2}#info{padding:8px;background:#f0f4f5}
+@media(max-width:1000px){.grid,main{grid-template-columns:1fr}}
+</style>
+<header>TR1 &nbsp; / &nbsp; TRAINING SPLIT</header><h1>Annotation quality review</h1>
+<p id="stats"></p>
+<div class="grid"><section><h2>Original labels · boxes</h2><div id="classTable"></div>
+<small>Geometry flags overlap label decisions. They indicate clipping, occlusion or alignment to check. A consistent label can still need a new box.</small></section>
+<section><h2>Missing annotations · frames</h2><div id="groupTable"></div>
+<small>Clear = visible unboxed vehicle. Possible = distant, partial or obscured. None = no obvious omission seen. Unknown and numeric are file groups, not additional cameras.</small></section></div>
+<nav><select id="group" aria-label="Camera"><option value="">All groups</option></select>
+<select id="label" aria-label="Label"><option value="">All labels</option></select>
+<select id="status" aria-label="Visual result"><option value="">All checks</option><option value="likely_mismatch">Likely label mismatch</option><option value="uncertain">Uncertain label</option><option value="geometry">Geometry review</option><option value="clear">Clear omission</option></select>
+<button id="prev">←</button><select id="pick" aria-label="Frame"></select><button id="next">→</button>
+<button id="zoom">Close-up / full frame</button><button id="toggle">Show / hide boxes</button></nav>
+<main><section><strong id="title"></strong>
+<svg id="view"><image id="photo"/><g id="overlay"></g></svg>
+<p id="info"></p><small>Green · consistent &nbsp; Amber · uncertain &nbsp; Red · likely mismatch. Select a box or row to focus. Original source lines are numbered from 1.</small>
+</section><aside id="list"></aside></main>
+<h2>Scope and interpretation</h2>
+<p>One random eligible image per label and named camera, seven additional nonnumeric images without camera IDs and five numeric bus images. Every original box in each selected frame was screened. Sampling excludes missing or empty annotations, duplicate file hashes, matches to other splits and the earlier four flagged frames. No guarantee of independent video sequences.</p>
+<p>Single visual review using full-frame overviews and enlarged box crops. An omission flag identifies at least one example, not an exhaustive count. Distant, parked or truncated vehicles may be outside the source annotation policy. Class comparisons use original TR1 labels, with body-style differences flagged for our six-class project. Results are descriptive, not dataset-wide error estimates. No relabeling or training approval.</p>
+<script>
+const audit=__AUDIT__;
+const $=id=>document.getElementById(id), {frames,boxes,groups,classes}=audit;
+function table(id,heads,rows){
+ $(id).innerHTML='<table><tr>'+heads.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+Object.values(r).map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</table>';
+}
+table('classTable',['Label','Images','Boxes','Consistent','Unsure','Likely wrong','Geometry'],classes);
+table('groupTable',['Group','Images','Boxes','Clear','Possible','None'],groups);
+$('stats').textContent=frames.length+' frames · '+boxes.length+' boxes · '+frames.filter(f=>f.omission_signal==='clear').length+' frames with clear omissions · Seed '+audit.seed;
+groups.forEach(g=>$('group').add(new Option(g.group,g.group)));
+classes.forEach(c=>$('label').add(new Option(c.label,c.label)));
+const colors={consistent:'#20d7b1',uncertain:'#ffbb36',likely_mismatch:'#ff4c59'};
+let subset=[],selected,zoom=false;
+function matches(b){
+ const s=$('status').value;
+ return (!$('label').value||b.label===$('label').value)&&(!s||s==='clear'||(s==='geometry'?b.geometry_review:b.visual_check===s));
+}
+function filter(){
+ subset=frames.filter(f=>(!$('group').value||f.group===$('group').value)&&($('status').value!=='clear'||f.omission_signal==='clear')&&boxes.some(b=>b.frame===f.frame&&matches(b)));
+ $('pick').replaceChildren(...subset.map(f=>new Option('F'+f.frame+' · '+f.file,f.frame)));
+ document.querySelector('main').hidden=!subset.length;
+ document.querySelector('main').style.display=subset.length?'':'none';
+ if(!subset.length){$('pick').add(new Option('No matching frames'));return}
+ draw();
+}
+function draw(id){
+ const f=subset[$('pick').selectedIndex]; if(!f)return;
+ const rows=boxes.filter(b=>b.frame===f.frame);
+ const b=rows.find(r=>r.id===id)||rows.find(matches);selected=b.id;
+ $('title').textContent='F'+f.frame+' · '+f.file+' · sampled for '+f.focus;
+ $('info').textContent='Omission check · '+f.omission_signal+' — '+f.example;
+ const image=$('photo');
+ if(image.dataset.frame!=f.frame){
+ image.setAttribute('href',f.src);image.dataset.frame=f.frame;image.setAttribute('width',f.width);image.setAttribute('height',f.height)}
+ const w=Math.min(f.width,Math.max(280,(b.x2-b.x1)*1.7,(b.y2-b.y1)*3.1)),h=w*f.height/f.width;
+ $('view').setAttribute('viewBox',(zoom?[Math.max(0,Math.min(f.width-w,(b.x1+b.x2-w)/2)),Math.max(0,Math.min(f.height-h,(b.y1+b.y2-h)/2)),w,h]:[0,0,f.width,f.height]).join(' '));
+ $('overlay').replaceChildren();$('list').replaceChildren();
+ for(const r of rows){
+ const color=colors[r.visual_check],active=r.id===selected;
+ const rect=document.createElementNS('http://www.w3.org/2000/svg','rect');
+ for(const [key,value] of Object.entries({x:r.x1,y:r.y1,width:r.x2-r.x1,height:r.y2-r.y1,fill:'transparent',stroke:color,'stroke-width':active?3:1.4,'vector-effect':'non-scaling-stroke',opacity:active?1:.62}))rect.setAttribute(key,value);
+ rect.onclick=()=>draw(r.id);$('overlay').append(rect);
+ const btn=document.createElement('button');btn.style.setProperty('--tone',color);btn.className=active?'active':'';
+ btn.innerHTML='#'+r.id+' · L'+r.line+' · <b>'+r.label+'</b> · '+r.visual_check+(r.candidate?' → '+r.candidate+'?':'')+'<small>'+r.reason+' '+r.geometry_review+'</small>';
+ btn.onclick=rect.onclick;$('list').append(btn);
+ }
+ const active=$('list').querySelector('.active');$('list').scrollTop=active.offsetTop-$('list').firstChild.offsetTop;
+}
+for(const k of ['group','label','status'])$(k).onchange=filter;
+$('pick').onchange=()=>draw();
+for(const [k,d] of [['next',1],['prev',-1]])$(k).onclick=()=>{if(subset.length){$('pick').selectedIndex=($('pick').selectedIndex+subset.length+d)%subset.length;draw()}};
+$('zoom').onclick=()=>{zoom=!zoom;draw(selected)};
+$('toggle').onclick=()=>{const s=$('overlay').style;s.display=s.display?'':'none'};
+filter();
+</script></html>

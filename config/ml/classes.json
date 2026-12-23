@@ -1,0 +1,57 @@
+{
+  "visibility_review": {
+    "context": "full_frame",
+    "include_parked_if_visible_and_identifiable": true,
+    "include_adjacent_roads_under_same_rules": true,
+    "restrict_annotations_to_counting_zone": false,
+    "minimum_pixels": null,
+    "require_identifiable_class_and_visible_bounds": true,
+    "recheck_if_visible_fraction_below": 0.5,
+    "box_extent": "visible_parts_only",
+    "unresolved": "hold_entire_frame_out_of_training",
+    "retain_stricter_trailer_rule": true
+  },
+  "family_car_vs_van_review": {
+    "family_car_profile_with_projecting_hood": "Car",
+    "boxy_body_with_short_front_and_high_long_roof": "Van",
+    "unclear_or_obscured": "hold_frame_for_review"
+  },
+  "covered_pickup_review": {
+    "cab_clearly_separate_from_bed": "Pickup",
+    "unclear_or_obscured": "hold_frame_for_review"
+  },
+  "source_label_rules": {
+    "TR1": {
+      "bike": {
+        "confirmed_motorcycle": "Motorcycle",
+        "confirmed_pedal_bicycle": "exclude_box_after_frame_check",
+        "confirmed_other_target": "relabel_to_correct_class_in_copy",
+        "unresolved": "hold_entire_frame_out_of_training"
+      },
+      "taxi": {"target_class": "Car", "tag": "taxi", "scope": "bounding_box"}
+    },
+    "MIO": {
+      "motorized_vehicle": {
+        "review": "full_frame",
+        "identified_target": "relabel_to_target_class",
+        "any_unresolved": "hold_entire_frame_out_of_training"
+      }
+    }
+  },
+  "trailer_only_boxes": {
+    "whole_vehicle_clearly_visible": "redraw_one_truck_box",
+    "unclear_or_incomplete": "hold_frame_for_review"
+  },
+  "counting_rules": {
+    "Truck": {
+      "tractor_with_attached_trailer": 1
+    }
+  },
+  "subtypes": {
+    "Van": {
+      "values": ["cargo", "passenger", "unknown"],
+      "default": "unknown",
+      "scope": "bounding_box"
+    }
+  }
+}

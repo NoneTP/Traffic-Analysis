@@ -1,0 +1,4 @@
+source,split,image_id,source_label,x1,y1,x2,y2,main_class,subtype
+MIO,train,00088377,work_van,8,175,532,402,Van,cargo
+MIO,train,00088377,work_van,503,63,718,187,Van,unknown
+MIO,train,00001540,work_van,164,233,629,476,Van,passenger
